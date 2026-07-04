@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            padding: 50px;
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f0f0f0;
+            padding: 8px;
+            border-radius: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e0e0e0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.depression {
+            background: linear-gradient(135deg, #fee 0%, #fcc 100%);
+            border: 2px solid #e74c3c;
+        }
+        
+        .result.stress {
+            background: linear-gradient(135deg, #fef9e7 0%, #f9e79f 100%);
+            border: 2px solid #f39c12;
+        }
+        
+        .result.anxiety {
+            background: linear-gradient(135deg, #e8f4fd 0%, #b8d4f1 100%);
+            border: 2px solid #3498db;
+        }
+        
+        .result.normal {
+            background: linear-gradient(135deg, #e8f8f5 0%, #a3e4d7 100%);
+            border: 2px solid #27ae60;
+        }
+        
+        .prediction-label {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .confidence {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .probabilities {
+            margin-top: 20px;
+        }
+        
+        .prob-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .prob-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        
+        .prob-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.6s ease;
+        }
+        
+        .prob-fill.depression { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        .prob-fill.stress { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .prob-fill.anxiety { background: linear-gradient(90deg, #3498db, #2980b9); }
+        .prob-fill.normal { background: linear-gradient(90deg, #27ae60, #229954); }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            display: none;
+            font-size: 16px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            background: #fafafa;
+            margin-bottom: 20px;
+        }
+        
+        .chat-message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: messageIn 0.3s ease;
+        }
+        
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            font-size: 15px;
+        }
+        
+        .chat-message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .chat-message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-message.crisis .message-content {
+            background: linear-gradient(135deg, #fee 0%, #fcc 100%);
+            border-color: #e74c3c;
+            color: #c00;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input-container input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .chat-input-container input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .chat-input-container button {
+            width: auto;
+            padding: 15px 30px;
+        }
+        
+        .emoji-icon {
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Mental Health Monitoring</h1>
+            <p class="subtitle">AI-powered stress detection and supportive chatbot</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('detection')">
+                <span class="emoji-icon">📊</span> Stress Detection
+            </button>
+            <button class="tab" onclick="switchTab('chatbot')">
+                <span class="emoji-icon">💬</span> Mental Health Chatbot
+            </button>
+        </div>
+        
+        <div id="detection" class="tab-content active">
+            <div class="input-section">
+                <label class="input-label">Enter your text for analysis</label>
+                <textarea 
+                    id="textInput" 
+                    placeholder="Type or paste your text here... (e.g., 'I feel so hopeless and empty inside')"
+                ></textarea>
+                <button id="predictBtn" onclick="predict()">Analyze Text</button>
+            </div>
+            
+            <div class="loading" id="loading">
+                Analyzing your text...
+            </div>
+            
+            <div class="result" id="result">
+                <div class="prediction-label" id="prediction"></div>
+                <div class="confidence" id="confidence"></div>
+                <div class="probabilities" id="probabilities"></div>
+            </div>
+        </div>
+        
+        <div id="chatbot" class="tab-content">
+            <div class="input-section">
+                <label class="input-label">Chat with our AI Assistant</label>
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-message bot">
+                        <div class="message-content">Hello! 👋 I'm here to listen and support you. How are you feeling today?</div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        id="chatInput" 
+                        placeholder="Type your message here..."
+                        onkeypress="handleChatKeypress(event)"
+                    >
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        async function predict() {
+            const text = document.getElementById('textInput').value.trim();
+            
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+            
+            if (text.length < 10) {
+                alert('Please enter at least 10 characters for accurate analysis');
+                return;
+            }
+            
+            // Check if text contains valid words (not just random characters)
+            const validWords = text.split(/\s+/).filter(word => word.length > 2);
+            if (validWords.length < 2) {
+                alert('Please enter meaningful text with at least 2 words');
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const btn = document.getElementById('predictBtn');
+            
+            loading.classList.add('show');
+            result.classList.remove('show');
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                const prediction = data.prediction;
+                const confidence = (data.confidence * 100).toFixed(2);
+                const probs = data.probabilities;
+                
+                result.className = 'result show ' + prediction.toLowerCase();
+                document.getElementById('prediction').textContent = 
+                    'Prediction: ' + prediction.charAt(0).toUpperCase() + prediction.slice(1);
+                document.getElementById('confidence').textContent = 
+                    'Confidence: ' + confidence + '%';
+                
+                let probHTML = '<div style="margin-top: 15px; font-weight: bold;">Class Probabilities:</div>';
+                for (const [cls, prob] of Object.entries(probs)) {
+                    const probPercent = (prob * 100).toFixed(2);
+                    probHTML += `
+                        <div class="prob-item">
+                            <span>${cls.charAt(0).toUpperCase() + cls.slice(1)}</span>
+                            <span>${probPercent}%</span>
+                        </div>
+                        <div class="prob-bar">
+                            <div class="prob-fill ${cls}" style="width: ${probPercent}%"></div>
+                        </div>
+                    `;
+                }
+                document.getElementById('probabilities').innerHTML = probHTML;
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+                btn.disabled = false;
+            }
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('textInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                predict();
+            }
+        });
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Add bot response to chat
+                const messageClass = data.is_crisis ? 'bot crisis' : 'bot';
+                addChatMessage(data.response, messageClass);
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        function addChatMessage(content, type) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(contentDiv);
+            container.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
